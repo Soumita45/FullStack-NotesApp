@@ -8,10 +8,10 @@ import LogoutModal from "./LogoutModal";
 const SideNavbar = () => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [activeTab, setActiveTab] = useState("notes");
-const[logout,setLogout]=useState(false)
-   
-   const user=localStorage.getItem("user")
-   const name=localStorage.getItem("name")
+    const [logout, setLogout] = useState(false)
+
+    const user = localStorage.getItem("user")
+    const name = localStorage.getItem("name")
     const getInitials = (name = "") => {
         return name
             .trim()
@@ -22,10 +22,8 @@ const[logout,setLogout]=useState(false)
             .toUpperCase();
     };
 
-    const { notes } = useSelector(
-            (state) => state.notes
-        );
-    
+    const { notes } = useSelector(  (state) => state.notes);
+
     return (
         <div className="flex h-screen bg-gray-50">
 
@@ -89,13 +87,6 @@ const[logout,setLogout]=useState(false)
                         </button>
 
                         <button
-                            onClick={() => setActiveTab("profile")}
-                            className={`w-full flex items-center gap-3 p-3 rounded-lg transition nav-btn ${activeTab === "profile" && "bg-indigo-700"}`}
-                        >
-                            <User size={18} /> Profile
-                        </button>
-
-                        <button
                             onClick={() => setActiveTab("notes")}
                             className={`w-full flex items-center gap-3 p-3 rounded-lg transition nav-btn ${activeTab === "notes" && "bg-indigo-700"}`}
                         >
@@ -105,8 +96,8 @@ const[logout,setLogout]=useState(false)
                 </nav>
 
                 <div className="p-4 border-t border-indigo-500">
-                    <button onClick={()=>setLogout(true)}
-                     className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-red-600 transition">
+                    <button onClick={() => setLogout(true)}
+                        className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-red-600 transition">
                         <LogOut size={18} /> Logout
                     </button>
                 </div>
@@ -119,12 +110,12 @@ const[logout,setLogout]=useState(false)
                 </h1>
 
                 <div className="bg-white p-6 rounded shadow">
-                    {activeTab === "dashboard" && <Dashbord  notes={notes}/>}
+                    {activeTab === "dashboard" && <Dashbord notes={notes} />}
                     {activeTab === "notes" && <Notes />}
                     {activeTab === "profile" && <div>Profile Content</div>}
                 </div>
             </div>
-            {logout && <LogoutModal setLogout={setLogout}/>}
+            {logout && <LogoutModal setLogout={setLogout} />}
         </div>
     );
 };

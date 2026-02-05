@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 
 const Hero = () => {
     return (
@@ -20,12 +21,15 @@ const Hero = () => {
                         </p>
 
                         <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                            <button className="bg-blue-500 hover:bg-blue-600 text-white font-medium px-8 py-3 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200">
-                                Get Started
-                            </button>
-                            <button className="bg-white hover:bg-gray-50 text-blue-500 border-2 border-blue-500 font-medium px-8 py-3 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200">
-                                Learn More
-                            </button>
+                            <Link to={"/login"}>
+                                <button className="bg-blue-500 hover:bg-blue-600 text-white font-medium px-8 py-3 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200">
+                                    Get Started
+                                </button>
+                            </Link>
+                           
+                                <button className="bg-white hover:bg-gray-50 text-blue-500 border-2 border-blue-500 font-medium px-8 py-3 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200">
+                                    Learn More
+                                </button>
                         </div>
                         {/* Features */}
                         <div className="grid grid-cols-3 gap-4 pt-8">

@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { registerUser } from '../features/userSlice'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { userValidateSchema } from '../compontes/validators/userValidate'
 
 const Register = () => {
 
@@ -17,24 +18,40 @@ const Register = () => {
     const navigate = useNavigate()
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!userName || !email || !password) {
-            toast.error("All fields are required");
-            return;
-        }
+
+        const formData = {
+            userName,
+            email,
+            password,
+        };
+
         try {
-            const res = await dispatch( registerUser({ userName, email, password })).unwrap();
-            toast.success(res.massege);
+           
+            await userValidateSchema.validate(formData, { abortEarly: false });
+            const res = await dispatch( registerUser(formData) ).unwrap();
+
+            toast.success(res.massege || "Registered successfully");
+
             setName("");
             setEmail("");
             setPassword("");
+
             setTimeout(() => {
-                navigate("/login")
+                navigate("/login");
             }, 2000);
+
         } catch (err) {
-            toast.error(err);
+
+            if (err.name === "ValidationError") {
+                err.errors.forEach((msg) => {
+                    toast.error(msg);
+                });
+            }
+            else {
+                toast.error(err?.message || "Something went wrong");
+            }
         }
     };
-
 
     return (
         <div>

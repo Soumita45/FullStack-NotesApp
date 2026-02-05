@@ -8,8 +8,8 @@ export default function LogoutModal({ setLogout }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const handleLogout = async() => {
-   await dispatch(logoutUser());
+  const handleLogout = async () => {
+    await dispatch(logoutUser());
     setLogout(false);
     navigate("/");
   };

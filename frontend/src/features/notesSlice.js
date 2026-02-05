@@ -66,24 +66,36 @@ export const deleteNotes = createAsyncThunk("notes/deleteNote", async (id, thunk
 }
 );
 
-export const updateNotes = createAsyncThunk("notes/updateNote", async ({id,data}, thunkAPI) => {
-    try {
-        const token = localStorage.getItem("accessToken");
-        if (!token) {
-            return thunkAPI.rejectWithValue("Unauthorized");
+export const updateNotes = createAsyncThunk(
+    "notes/updateNote",
+    async ({ id, data }, thunkAPI) => {
+        try {
+            const token = localStorage.getItem("accessToken");
+            if (!token) {
+                return thunkAPI.rejectWithValue("Unauthorized");
+            }
+
+            const res = await axios.put(
+                `http://localhost:8000/note/update/${id}`,
+                {
+                    title: data.title,
+                    description: data.description,
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+
+            return res.data.note;
+        } catch (error) {
+            return thunkAPI.rejectWithValue(
+                error.response?.data?.message || "Update failed"
+            );
         }
-
-        const res = await axios.delete(`http://localhost:8000/note/delete/${id}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        return id;
-    } catch (error) {
-        return thunkAPI.rejectWithValue(error.response?.data?.message);
     }
-}
 );
 
 const notesSlice = createSlice({
@@ -128,6 +140,22 @@ const notesSlice = createSlice({
             .addCase(deleteNotes.fulfilled, (state, action) => {
                 state.notes = state.notes.filter((item) => item._id !== action.payload)
             })
+            // update
+            .addCase(updateNotes.pending, (state) => {
+                state.loading = true;
+                state.error = null;
+            })
+            .addCase(updateNotes.fulfilled, (state, action) => {
+                state.loading = false;
+                state.notes = state.notes.map((note) =>
+                    note._id === action.payload._id ? action.payload : note
+                );
+            })
+            .addCase(updateNotes.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.payload;
+            });
+
 
     },
 });

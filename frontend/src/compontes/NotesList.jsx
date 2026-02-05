@@ -3,10 +3,12 @@ import { useState } from "react";
 import DeleteModal from "./DeleteModal";
 import UpdateModal from "./UpdateModal";
 
+
 const NotesList = ({ notes }) => {
     const [delModel, setDelModel] = useState(false);
     const [selectedId, setSelectedId] = useState(null);
     const [edit, setEdit] = useState(false)
+    const [selectedNote, setSelectedNote] = useState(null);
 
     if (!notes || notes.length === 0) {
         return (
@@ -67,7 +69,7 @@ const NotesList = ({ notes }) => {
                         </button>
                         <button
                             onClick={() => {
-                                setSelectedId(note._id);
+                                setSelectedNote(note);
                                 setEdit(true);
                             }}
                             className="flex items-center gap-1 font-bold text-green-500 text-xs hover:text-green-600"
@@ -86,10 +88,10 @@ const NotesList = ({ notes }) => {
                     todoId={selectedId}
                 />
             )}
-            {edit && (
+            {edit && selectedNote && (
                 <UpdateModal
-                    setEdit={setEdit}
-                    todoId={selectedId}
+                    note={selectedNote}
+                    onClose={() => setEdit(false)}
                 />
             )}
         </div>

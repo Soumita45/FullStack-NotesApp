@@ -20,8 +20,7 @@ const VerifyEmail = () => {
       return;
     }
 
-    dispatch(verifyEmail(token))
-      .unwrap()
+    dispatch(verifyEmail(token)).unwrap()
       .then(() => {
         setStatus("success");
         setTimeout(() => {

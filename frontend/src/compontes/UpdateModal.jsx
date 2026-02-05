@@ -1,68 +1,74 @@
-import { useEffect } from "react";
-// import { useForm } from "react-hook-form";
-import { useNavigate, useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { noteValidateSchema } from "./validators/notesValidate";
+import toast from "react-hot-toast";
 import { updateNotes } from "../features/notesSlice";
 
-const UpdateModal = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
+const UpdateModal = ({ note, onClose }) => {
   const dispatch = useDispatch();
 
-  // const { register, handleSubmit, setValue } = useForm();
+  const [title, setTitle] = useState(note.title);
+  const [description, setDescription] = useState(note.description);
 
-  // ✅ Get todo list from redux
-  const todos = useSelector((state) => state.todo.todos);
+  const handleUpdate = async (e) => {
+    e.preventDefault();
 
-  // ✅ Find todo by id (like delete modal)
-  const currentTodo = todos.find((t) => t._id === id);
+    const data = { title, description };
 
-  // ✅ Auto-fill form
-  useEffect(() => {
-    if (currentTodo) {
-      setValue("title", currentTodo.title);
+    try {
+      await noteValidateSchema.validate(data, { abortEarly: false });
+
+      dispatch(updateNotes({ id: note._id, data }))
+        .unwrap()
+        .then(() => {
+          toast.success("Note updated successfully");
+          onClose();
+        })
+        .catch((err) => {
+          toast.error(err || "Update failed");
+        });
+    } catch (err) {
+      err.errors?.forEach((msg) => toast.error(msg));
     }
-  }, [currentTodo, setValue]);
-
-  // ✅ Submit update
-  const onSubmit = async (data) => {
-    await dispatch(updateNotes({ id, data }));
-    navigate("/");
   };
 
-  // ✅ Safety check
-  if (!currentTodo) {
-    return <p className="text-center mt-10">Todo not found</p>;
-  }
-
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <div className="max-w-xl mx-auto mt-16 border rounded-lg bg-white p-8">
-
-        <label className="block text-sm font-semibold text-gray-600">
-          Title
-        </label>
+    <div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50">
+      <form
+        onSubmit={handleUpdate}
+        className="bg-white p-6 rounded w-full max-w-md"
+      >
+        <h3 className="text-lg font-bold mb-4">Update Note</h3>
 
         <input
-          {...register("title", { required: "Title is required" })}
-          className="w-full rounded border px-3 py-2"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className="w-full mb-3 p-2 border rounded"
+          placeholder="Title"
         />
 
-        <div className="flex justify-center gap-5 mt-6">
-          <button className="bg-indigo-500 px-6 py-2 text-white rounded">
+        <textarea
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          className="w-full mb-3 p-2 border rounded"
+          placeholder="Description"
+        />
+
+        <div className="flex gap-2 mt-4">
+          <button className="flex-1 bg-indigo-600 text-white p-2 rounded">
             Update
           </button>
 
           <button
             type="button"
-            onClick={() => navigate("/")}
-            className="bg-gray-400 px-6 py-2 text-white rounded"
+            onClick={onClose}
+            className="flex-1 bg-gray-300 p-2 rounded"
           >
             Cancel
           </button>
         </div>
-      </div>
-    </form>
+      </form>
+    </div>
   );
 };
 

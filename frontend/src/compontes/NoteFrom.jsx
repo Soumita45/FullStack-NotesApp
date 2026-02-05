@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { createNote } from "../features/notesSlice";
+import { noteValidateSchema } from "./validators/notesValidate";
+import toast from "react-hot-toast";
 
 const NotesForm = () => {
     const dispatch = useDispatch();
@@ -20,25 +22,31 @@ const NotesForm = () => {
         setPreview(URL.createObjectURL(file));
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!title || !description || !picture) {
-            alert("All fields are required");
-            return;
+        try {
+            await noteValidateSchema.validate({ title, description, picture }, { abortEarly: false });
+
+            dispatch(createNote({ title, description, picture }));
+
+            toast.success("Note created successfully");
+
+            setTimeout(() => {
+                navigate("/sideNavbar");
+            }, 1500);
+
+
+            setTitle("");
+            setDescription("");
+            setPicture(null);
+            setPreview(null);
+
+        } catch (err) {
+            err.errors.forEach((msg) => toast.error(msg));
         }
-
-        dispatch(createNote({ title, description, picture }));
-
-        setTimeout(() => {
-            navigate("/sideNavbar");
-        }, 1500);
-
-        setTitle("");
-        setDescription("");
-        setPicture(null);
-        setPreview(null);
     };
+
 
     return (
         <div className="flex justify-center pt-10">

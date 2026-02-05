@@ -118,7 +118,6 @@ export const update = async (req, res) => {
                 massege: "note not found",
             })
         }
-
         if (title) {
             note.title = title
         }
@@ -126,22 +125,7 @@ export const update = async (req, res) => {
             note.description = description
         }
 
-        if (req.file) {
-            const allowedTypes = [
-                "image/jpeg",
-                "image/png",
-                "image/svg"
-            ];
-
-            if (!allowedTypes.includes(req.file.mimetype)) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid image type"
-                });
-            }
-
-            note.picture = `http://localhost:8000/uploads/${req.file.filename}`;
-        }
+       
         await note.save();
         return res.status(201).json({
             success: true,
